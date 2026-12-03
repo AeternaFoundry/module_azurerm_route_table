@@ -31,6 +31,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.route_tables : (
+        can(regex("^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,78}[a-zA-Z0-9_]?$", v.name))
+      )
+    ])
+    error_message = "should be between 1 and 80 characters, start with an alphanumeric, end with an alphanumeric or underscore and can contain alphanumerics, underscores, periods, and hyphens"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.route_tables : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -55,10 +63,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.route_tables : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.route_tables : (
+        v.route == null || alltrue([for item in v.route : (item.name == null || (can(regex("^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,78}[a-zA-Z0-9_]?$", item.name))))])
+      )
+    ])
+    error_message = "should be between 1 and 80 characters, start with an alphanumeric, end with an alphanumeric or underscore and can contain alphanumerics, underscores, periods, and hyphens"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.route_tables : (
         v.route == null || alltrue([for item in v.route : (item.address_prefix == null || (length(item.address_prefix) > 0))])
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.route_tables : (
+        v.route == null || alltrue([for item in v.route : (item.next_hop_type == null || (contains(["Internet", "None", "VirtualAppliance", "VirtualNetworkGateway", "VnetLocal"], item.next_hop_type)))])
+      )
+    ])
+    error_message = "must be one of: Internet, None, VirtualAppliance, VirtualNetworkGateway, VnetLocal"
   }
   validation {
     condition = alltrue([
@@ -76,6 +108,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
