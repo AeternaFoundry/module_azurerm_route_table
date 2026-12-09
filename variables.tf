@@ -13,6 +13,11 @@ Optional:
         - name (optional)
         - next_hop_in_ip_address (optional)
         - next_hop_type (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -27,6 +32,12 @@ EOT
       next_hop_in_ip_address = optional(string)
       next_hop_type          = optional(string)
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
